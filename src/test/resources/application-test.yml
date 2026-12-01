@@ -36,6 +36,8 @@ app:
     user-exchange: occupify.user.exchange
     user-registered-routing-key: user.registered
     user-activated-routing-key: user.activated
+    user-status-queue: occupify.identity.user-status.queue
+    user-status-changed-routing-key: user.status.changed
     password-reset-routing-key: user.password-reset
     contract-exchange: occupify.contract.exchange
     contract-queue: occupify.identity.contract.queue

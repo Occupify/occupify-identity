@@ -397,6 +397,19 @@ class AuthServiceImplTest {
     }
 
     @Test
+    void shouldThrowForbiddenOnDeletedUserLogin() {
+        LoginRequest request = new LoginRequest("user@occupify.com", "Password123!");
+        User user = new User(UUID.randomUUID(), "user@occupify.com", "encoded-pass", "USER", "DELETED",
+                Instant.now(), Instant.now());
+
+        when(userRepository.findByEmail("user@occupify.com")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("Password123!", "encoded-pass")).thenReturn(true);
+
+        AuthException ex = assertThrows(AuthException.class, () -> authService.login(request));
+        assertEquals(AuthErrorCode.USER_009, ex.getErrorCode());
+    }
+
+    @Test
     void shouldRefreshTokenSuccessfully() {
         UUID userId = UUID.randomUUID();
         User user = new User(userId, "user@occupify.com", "encoded-pass", "USER", "ACTIVE",

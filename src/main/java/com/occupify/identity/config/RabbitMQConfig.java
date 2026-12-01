@@ -9,6 +9,7 @@ import com.occupify.identity.event.ContractCompletedEvent;
 import com.occupify.identity.event.ContractCreatedEvent;
 import com.occupify.identity.event.ContractRejectedEvent;
 import com.occupify.identity.event.ReviewCreatedEvent;
+import com.occupify.identity.event.UserStatusChangedEvent;
 import java.util.HashMap;
 import java.util.Map;
 import org.springframework.amqp.core.Binding;
@@ -35,6 +36,12 @@ public class RabbitMQConfig {
 
     @Value("${app.rabbitmq.user-exchange:occupify.user.exchange}")
     private String userExchangeName = "occupify.user.exchange";
+
+    @Value("${app.rabbitmq.user-status-queue:occupify.identity.user-status.queue}")
+    private String userStatusQueueName = "occupify.identity.user-status.queue";
+
+    @Value("${app.rabbitmq.user-status-changed-routing-key:user.status.changed}")
+    private String userStatusChangedRoutingKey = "user.status.changed";
 
     @Value("${app.rabbitmq.contract-exchange:occupify.contract.exchange}")
     private String contractExchangeName = "occupify.contract.exchange";
@@ -146,6 +153,19 @@ public class RabbitMQConfig {
     }
 
     @Bean
+    public Queue identityUserStatusQueue() {
+        return QueueBuilder.durable(userStatusQueueName)
+                .deadLetterExchange(contractDlxName)
+                .deadLetterRoutingKey(contractDlqRoutingKey)
+                .build();
+    }
+
+    @Bean
+    public Binding identityUserStatusChangedBinding(Queue identityUserStatusQueue, TopicExchange userExchange) {
+        return BindingBuilder.bind(identityUserStatusQueue).to(userExchange).with(userStatusChangedRoutingKey);
+    }
+
+    @Bean
     public MessageConverter jackson2JsonMessageConverter() {
         ObjectMapper objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
@@ -184,6 +204,10 @@ public class RabbitMQConfig {
         idClassMapping.put("com.occupify.core.event.ReviewCreatedEvent", ReviewCreatedEvent.class);
         idClassMapping.put("com.occupify.identity.event.ReviewCreatedEvent", ReviewCreatedEvent.class);
         idClassMapping.put("ReviewCreatedEvent", ReviewCreatedEvent.class);
+
+        idClassMapping.put("com.occupify.administration.event.UserStatusChangedEvent", UserStatusChangedEvent.class);
+        idClassMapping.put("com.occupify.identity.event.UserStatusChangedEvent", UserStatusChangedEvent.class);
+        idClassMapping.put("UserStatusChangedEvent", UserStatusChangedEvent.class);
 
         typeMapper.setIdClassMapping(idClassMapping);
         converter.setJavaTypeMapper(typeMapper);

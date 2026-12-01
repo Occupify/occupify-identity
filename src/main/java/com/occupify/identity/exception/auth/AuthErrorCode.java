@@ -29,7 +29,8 @@ public enum AuthErrorCode {
     AUTH_018("AUTH_018", "Invalid or expired Google authentication token", HttpStatus.UNAUTHORIZED),
     USER_001("USER_001", "User account not found", HttpStatus.NOT_FOUND),
     USER_007("USER_007", "User account is inactive or locked", HttpStatus.FORBIDDEN),
-    USER_008("USER_008", "User account has been banned", HttpStatus.FORBIDDEN);
+    USER_008("USER_008", "User account has been banned", HttpStatus.FORBIDDEN),
+    USER_009("USER_009", "User account has been deleted", HttpStatus.FORBIDDEN);
 
     private final String code;
     private final String message;

@@ -253,6 +253,9 @@ public class AuthServiceImpl implements AuthService {
             if (UserStatus.BANNED.name().equalsIgnoreCase(existingUser.getStatus())) {
                 throw new AuthException(AuthErrorCode.USER_008);
             }
+            if (UserStatus.DELETED.name().equalsIgnoreCase(existingUser.getStatus())) {
+                throw new AuthException(AuthErrorCode.USER_009);
+            }
             userId = existingUser.getId();
         } else {
             userId = UUID.randomUUID();
@@ -355,6 +358,9 @@ public class AuthServiceImpl implements AuthService {
             user = existingUserOpt.get();
             if (UserStatus.BANNED.name().equalsIgnoreCase(user.getStatus())) {
                 throw new AuthException(AuthErrorCode.USER_008);
+            }
+            if (UserStatus.DELETED.name().equalsIgnoreCase(user.getStatus())) {
+                throw new AuthException(AuthErrorCode.USER_009);
             }
             boolean needsUpdate = false;
             if (UserStatus.INACTIVE.name().equalsIgnoreCase(user.getStatus())) {
@@ -503,8 +509,9 @@ public class AuthServiceImpl implements AuthService {
         PasswordUtil.validate(request.newPassword());
 
         String email = resolveEmailFromResetToken(resetToken);
-        userRepository.findByEmail(email)
+        User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new AuthException(AuthErrorCode.USER_001));
+        validateUserStatus(user);
 
         updatePasswordAndInvalidateSessions(email, request.newPassword());
         deletePasswordResetToken(resetToken);
@@ -521,6 +528,7 @@ public class AuthServiceImpl implements AuthService {
 
         User user = userRepository.findByEmail(normalizedEmail)
                 .orElseThrow(() -> new AuthException(AuthErrorCode.USER_001));
+        validateUserStatus(user);
         verifyCurrentPassword(user, request.currentPassword());
         updatePasswordAndInvalidateSessions(normalizedEmail, request.newPassword());
     }
@@ -694,6 +702,9 @@ public class AuthServiceImpl implements AuthService {
         }
         if (UserStatus.BANNED.name().equalsIgnoreCase(user.getStatus())) {
             throw new AuthException(AuthErrorCode.USER_008);
+        }
+        if (UserStatus.DELETED.name().equalsIgnoreCase(user.getStatus())) {
+            throw new AuthException(AuthErrorCode.USER_009);
         }
         return user;
     }
