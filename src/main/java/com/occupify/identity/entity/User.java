@@ -71,6 +71,9 @@ public class User {
     @Column(name = "status", nullable = false, length = 50)
     private String status = UserStatus.ACTIVE.name();
 
+    @Column(name = "status_reason", columnDefinition = "TEXT")
+    private @Nullable String statusReason;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
